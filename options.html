@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pomobuddy Settings</title>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 24px; max-width: 680px; }
+    h1 { margin: 0 0 8px; }
+    fieldset { border: 1px solid #eee; border-radius: 12px; padding: 16px; margin: 16px 0; }
+    label { display: block; margin: 8px 0 4px; font-weight: 600; }
+    input[type="number"], input[type="text"], input[type="url"] { width: 240px; padding: 8px; border-radius: 8px; border: 1px solid #ddd; }
+    .row { display: flex; gap: 24px; align-items: center; }
+    .muted { color: #666; font-size: 12px; }
+    .ok { color: #0a7; font-weight: 600; }
+    .sync-code-display { 
+      background: #f0f8ff; 
+      border: 2px dashed #005bd1; 
+      padding: 12px; 
+      border-radius: 8px; 
+      margin: 8px 0;
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      display: inline-block;
+    }
+    .info-box { 
+      background: #f8f9fa; 
+      border-left: 4px solid #005bd1; 
+      padding: 12px; 
+      margin: 12px 0; 
+      border-radius: 4px;
+    }
+    .warning-box {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pomobuddy Settings</h1>
+  <p class="muted">Your timers and counts are saved locally. Social mode is <strong>opt‑in</strong> and uses your location only to compute a nearby leaderboard when enabled.</p>
+
+  <fieldset>
+    <legend><strong>Pomodoro</strong></legend>
+    <div class="row">
+      <div>
+        <label>Focus minutes</label>
+        <input id="focus" type="number" min="1" max="120" />
+      </div>
+      <div>
+        <label>Short break minutes</label>
+        <input id="break" type="number" min="1" max="60" />
+      </div>
+      <div>
+        <label>Long break every N sessions</label>
+        <input id="every" type="number" min="0" max="10" />
+        <div class="muted">Set 0 to disable long breaks</div>
+      </div>
+      <div>
+        <label>Long break minutes</label>
+        <input id="long" type="number" min="1" max="60" />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><strong>Social & Friends (optional)</strong></legend>
+    
+    <div class="info-box">
+      <strong>🤝 Friends Feature</strong><br>
+      Connect with friends by sharing sync codes! When you add friends, you can see each other on the daily leaderboard and motivate each other to stay productive.
+    </div>
+
+    <label><input id="social" type="checkbox" /> Enable social features & nearby leaderboard</label>
+
+    <div class="warning-box">
+      <strong>⚠️ Cross-Device Sync</strong><br>
+      Your sync code is unique to this installation. To use the same account on multiple devices or browser profiles, you'll need to manually copy your sync code and enter it in the backend system (if you set one up). Currently, there's no automatic account syncing between devices.
+    </div>
+
+    <label>Your Sync Code</label>
+    <div class="sync-code-display" id="displaySyncCode">LOADING...</div>
+    <div class="muted">Share this code with friends so they can add you. This code is generated randomly and stays the same unless you regenerate it.</div>
+
+    <label>Display name</label>
+    <input id="name" type="text" placeholder="Your name or nickname" />
+    <div class="muted">This is how you'll appear to your friends</div>
+
+    <label>Backend URL (for developers)</label>
+    <input id="backend" type="url" placeholder="https://your-api.example.com" />
+    <div class="muted">
+      Optional: Set up your own backend server to store leaderboard data. The app will POST cycle completions with your userId, displayName, syncCode, timestamp, and approximate location.
+      <br><br>
+      <strong>Required API endpoints:</strong><br>
+      • <code>POST /submit</code> - Accept cycle completion data<br>
+      • <code>GET /find-user/{syncCode}</code> - Find user by sync code<br>
+      • <code>POST /leaderboard</code> - Get friends' leaderboard data
+    </div>
+
+    <div id="geoStatus" class="muted"></div>
+  </fieldset>
+
+  <button id="save">Save Settings</button>
+  <span id="saved" class="ok" style="display:none;">Saved ✓</span>
+
+  <script src="options.js"></script>
+</body>
+</html>

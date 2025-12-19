@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Pomobuddy",
+  "version": "0.1.0",
+  "description": "Pomodoro timer with daily/weekly counts and optional nearby leaderboard.",
+  "permissions": ["alarms", "storage", "notifications", "geolocation"],
+  "action": { "default_popup": "popup.html", "default_title": "Pomobuddy" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

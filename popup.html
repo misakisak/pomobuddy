@@ -1,0 +1,209 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pomobuddy</title>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; width: 380px; min-height: 500px; }
+    
+    /* Tab navigation */
+    .tabs { display: flex; border-bottom: 1px solid #eee; }
+    .tab { flex: 1; padding: 12px; background: #f8f8f8; border: none; cursor: pointer; font-size: 14px; }
+    .tab.active { background: white; border-bottom: 2px solid #005bd1; }
+    
+    /* Tab content */
+    .tab-content { display: none; padding: 16px; }
+    .tab-content.active { display: block; }
+    
+    /* Timer styles */
+    h1 { font-size: 18px; margin: 0 0 8px; }
+    .timer { font-size: 48px; font-weight: 700; text-align: center; margin: 8px 0 12px; }
+    .phase { text-align: center; margin-bottom: 8px; opacity: .8; }
+    .row { display: flex; gap: 8px; }
+    button { flex: 1; padding: 10px 12px; font-size: 14px; border-radius: 10px; border: 1px solid #ddd; cursor: pointer; }
+    button:hover { background: #f5f5f5; }
+    button.primary { background: #005bd1; color: white; border-color: #005bd1; }
+    button.primary:hover { background: #004bb5; }
+    
+    .stats { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card { border: 1px solid #eee; border-radius: 12px; padding: 10px; }
+    .muted { color: #666; font-size: 12px; }
+    .menu { margin-top: 10px; text-align: center; }
+    a { color: #005bd1; text-decoration: none; }
+    
+    /* Friends styles */
+    .sync-code { 
+      background: #f0f8ff; 
+      border: 2px dashed #005bd1; 
+      padding: 12px; 
+      border-radius: 8px; 
+      text-align: center; 
+      margin: 12px 0;
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    
+    .add-friend { margin: 12px 0; }
+    .add-friend input { 
+      width: 200px; 
+      padding: 8px; 
+      border: 1px solid #ddd; 
+      border-radius: 6px;
+      font-family: monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .add-friend button { width: auto; margin-left: 8px; }
+    
+    .friends-list { max-height: 200px; overflow-y: auto; }
+    .friend-item { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 8px 0; 
+      border-bottom: 1px solid #eee; 
+    }
+    .friend-info { flex: 1; }
+    .friend-name { font-weight: 600; }
+    .friend-code { color: #666; font-size: 12px; font-family: monospace; }
+    .remove-btn { 
+      background: #ff4444; 
+      color: white; 
+      border: none; 
+      padding: 4px 8px; 
+      border-radius: 4px; 
+      cursor: pointer; 
+      font-size: 12px;
+    }
+    .remove-btn:hover { background: #cc0000; }
+    
+    /* Leaderboard styles */
+    .leaderboard { margin-top: 16px; }
+    .leaderboard-item { 
+      display: flex; 
+      align-items: center; 
+      padding: 8px; 
+      margin: 4px 0; 
+      border-radius: 8px; 
+      background: #f8f8f8;
+    }
+    .leaderboard-item.current-user { 
+      background: #e6f3ff; 
+      border: 1px solid #005bd1; 
+    }
+    .rank { 
+      width: 24px; 
+      height: 24px; 
+      border-radius: 50%; 
+      background: #ddd; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-weight: bold; 
+      font-size: 12px; 
+      margin-right: 12px;
+    }
+    .rank.gold { background: #ffd700; }
+    .rank.silver { background: #c0c0c0; }
+    .rank.bronze { background: #cd7f32; }
+    
+    .user-info { flex: 1; }
+    .user-name { font-weight: 600; }
+    .user-count { color: #666; font-size: 12px; }
+    .cycles-today { font-weight: bold; color: #005bd1; }
+    
+    .error { color: #ff4444; font-size: 12px; margin: 8px 0; }
+    .success { color: #00aa00; font-size: 12px; margin: 8px 0; }
+    .empty-state { text-align: center; color: #666; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <!-- Tab Navigation -->
+  <div class="tabs">
+    <button class="tab active" data-tab="timer">Timer</button>
+    <button class="tab" data-tab="friends">Friends</button>
+  </div>
+
+  <!-- Timer Tab -->
+  <div class="tab-content active" id="timer">
+    <h1>Pomobuddy</h1>
+    <div class="phase" id="phase">Idle</div>
+    <div class="timer" id="timerText">00:00</div>
+
+    <div class="row">
+      <button id="start" class="primary">Start Focus</button>
+      <button id="skip" title="Skip break or stop">Skip/Stop</button>
+    </div>
+
+    <div class="stats">
+      <div class="card">
+        <div><strong>Today</strong></div>
+        <div id="today">0 cycles</div>
+      </div>
+      <div class="card">
+        <div><strong>This week</strong></div>
+        <div id="week">0 cycles</div>
+        <div class="muted">Mon–Sun</div>
+      </div>
+    </div>
+
+    <div class="menu">
+      <a href="#" id="reset">Reset today</a> ·
+      <a href="#" id="linkOptions">Settings</a>
+    </div>
+  </div>
+
+  <!-- Friends Tab -->
+  <div class="tab-content" id="friends">
+    <h1>Friends & Leaderboard</h1>
+    
+    <div class="card">
+      <div><strong>Your Sync Code</strong></div>
+      <div class="muted">Share this code with friends to connect</div>
+      <div class="sync-code" id="syncCode">XXXXXX</div>
+      <button id="regenerateCode" style="font-size: 12px; padding: 6px 12px;">Generate New Code</button>
+    </div>
+
+    <div class="add-friend">
+      <div><strong>Add Friend</strong></div>
+      <div class="muted">Enter your friend's sync code</div>
+      <div style="margin-top: 8px;">
+        <input type="text" id="friendCode" placeholder="ABC123" maxlength="6" />
+        <button id="addFriend">Add</button>
+      </div>
+      <div id="friendError" class="error" style="display: none;"></div>
+      <div id="friendSuccess" class="success" style="display: none;"></div>
+    </div>
+
+    <div class="card">
+      <div><strong>My Friends</strong> <span id="friendCount">(0)</span></div>
+      <div class="friends-list" id="friendsList">
+        <div class="empty-state">No friends added yet</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><strong>Nearby Users</strong></div>
+      <div class="muted">Users close to your location</div>
+      <div id="nearbyUsersList">
+        <div class="empty-state">Enable social features to fetch nearby users</div>
+      </div>
+      <button id="fetchNearbyUsersBtn" style="margin-top: 8px; width: 100%;">Fetch Nearby Users</button>
+    </div>
+
+    <div class="leaderboard">
+      <div><strong>Today's Leaderboard</strong></div>
+      <div class="muted">Pomodoro cycles completed today</div>
+      <div id="leaderboardList">
+        <div class="empty-state">Enable social features in Settings to see leaderboard</div>
+      </div>
+      <button id="refreshLeaderboard" style="margin-top: 8px; width: 100%;">Refresh</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
